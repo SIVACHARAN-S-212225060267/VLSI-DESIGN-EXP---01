@@ -113,6 +113,11 @@ DC transfer characteristic: switching threshold Vm (Vout = Vin) = 0.908 V
    1.80  :  0.000
 ```
 
+### Simulated waveform
+![Simulated waveform](images/waveform.png)
+
+*Generated from the simulation data in this repository (`simulation_output.txt`, ngspice).*
+
 ## Results
 1. The CMOS inverter was designed with Synopsys EDA tools and verified by transient and DC analysis.
 2. Output switches between VDD (1.8 V) and 0 V, inverting the input in all sampled states.
