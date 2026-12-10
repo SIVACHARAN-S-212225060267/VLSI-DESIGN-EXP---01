@@ -1,6 +1,6 @@
 # Ex No: 01 - Design a CMOS Inverter and Analyze Transient Response using Synopsys EDA Tools
 
-**Name:** Sivacharan S  |  **Register No.:** 212225060267  |  **Course:** VLSI Design
+**Name:** Sivacharan S  |  **Register No.:** 212225060267  |  **Course:** 19EC410 - VLSI Design
 
 ## Aim
 To design and simulate a CMOS inverter circuit using Synopsys EDA tools, analyze its electrical characteristics, and study its transient response.
