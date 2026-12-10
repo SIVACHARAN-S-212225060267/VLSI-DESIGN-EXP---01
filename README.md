@@ -1,75 +1,103 @@
-# VLSI-DESIGN-EXP-01
+# Ex No: 01 - Design a CMOS Inverter and Analyze Transient Response using Synopsys EDA Tools
 
-# Ex No: 01 - Design a CMOS Inverter and Analyze its Transient Response using Synopsys EDA Tools
-
-**Name:** Sivacharan S &nbsp;|&nbsp; **Reg. No:** 212225060267 &nbsp;|&nbsp; **Course:** VLSI Design Laboratory (B.E. ECE, Saveetha Engineering College)
+**Name:** Sivacharan S  |  **Register No.:** 212225060267  |  **Course:** VLSI Design
 
 ## Aim
-To design and simulate a CMOS inverter using Synopsys EDA tools, analyse its DC transfer characteristic and study its transient response (propagation delay, rise time and fall time).
+To design and simulate a CMOS inverter circuit using Synopsys EDA tools, analyze its electrical characteristics, and study its transient response.
 
 ## Tools Required
 
 ### Synopsys EDA Suite
-- Synopsys Custom Compiler – CMOS schematic design.
-- Synopsys PrimeWave Design Environment – simulation setup and waveform analysis.
-- Synopsys PrimeSim HSPICE / PrimeSim – circuit simulation.
+- Synopsys Custom Compiler – For CMOS schematic design.
+- Synopsys PrimeWave Design Environment – For simulation setup and waveform analysis.
+- Synopsys PrimeSim HSPICE / PrimeSim – For circuit simulation and analysis.
 
 ### Process Design Kit (PDK)
-- CMOS technology library (e.g. 180 nm / 45 nm node).
+- CMOS technology library (e.g., 180nm, 45nm node)
 
 ### Computer System
-- Minimum **4 GB RAM**, multi-core processor, Linux OS compatible with the Synopsys tools.
+- Minimum **4GB RAM** and a **multi-core processor**
+- Linux-based operating system compatible with the installed Synopsys tools.
 
-### Cross-check used for the results in this repository
-- `ngspice-42` with the generic 180 nm Level-1 models in `models.inc` (VDD = 1.8 V). The netlist is plain SPICE, so it can be run unchanged in PrimeSim HSPICE after pointing `.include` to the PDK models.
+## Procedure
+### 1. Launch Synopsys Custom Compiler Environment
+1. Open Synopsys Custom Compiler and set up the working library.
+2. Create a new design library and associate it with the appropriate CMOS technology PDK.
+3. Create a new schematic cell view for the CMOS inverter design.
 
-## Circuit description
-| Device | Type | Drain | Gate | Source | Bulk | W/L |
-|---|---|---|---|---|---|---|
-| Mp | PMOS | OUT | IN | VDD | VDD | 2.7 µm / 0.18 µm |
-| Mn | NMOS | OUT | IN | GND | GND | 0.9 µm / 0.18 µm |
+### 2. Schematic Design
+1. Select the NMOS and PMOS transistors from the technology library.
+2. Connect the source terminal of the NMOS transistor to GND and its drain terminal to the output node.
+3. Connect the source terminal of the PMOS transistor to VDD and its drain terminal to the same output node as the NMOS transistor.
+4. Connect the gate terminals of both transistors together to form the input node (VIN).
+5. Connect the NMOS bulk terminal to GND and the PMOS bulk terminal to VDD.
+6. Connect a DC voltage source (VDC) to provide the supply voltage (VDD).
+7. Connect a pulse voltage source (VPULSE) to provide the input signal.
 
-Supply VDD = 1.8 V (VDC), input = VPULSE 0 → 1.8 V (td 2 ns, tr = tf = 0.1 ns, width 4.9 ns, period 10 ns), load CL = 20 fF.
+### 3. Simulation
+1. Check the schematic for errors and verify the electrical connections.
+2. Create a testbench for the CMOS design.
+3. Launch Synopsys PrimeWave Design Environment.
+4. Select the appropriate simulator, such as PrimeSim HSPICE.
+5. Configure transient analysis to study the time-domain response.
+6. Set the simulation parameters, including supply voltage, input pulse period, rise time, fall time, and simulation stop time.
+7. Run the simulation and verify the simulation results.
 
-## Truth table
-| IN | OUT |
-|---|---|
+### 4. Waveform Analysis
+1. Observe the input and output voltage waveforms using the PrimeWave waveform viewer.
+2. Verify the circuit operation by comparing the output with the expected truth table.
+
+## Circuit Diagram
+### 1. Transistor-level schematic
+![Schematic](images/schematic.png)
+
+### 2. Transient simulation setup
+```spice
+.option post
+.tran 10p 40n
+.dc vin 0 'supply' 0.01
+.probe v(in) v(out)
+```
+
+## Truth Table
+| VIN | VOUT |
+|:---:|:---:|
 | 0 | 1 |
 | 1 | 0 |
 
-## Procedure
+## HSPICE Netlist (equivalent of the schematic)
+Also available as [`netlist/cmos_inverter.sp`](netlist/cmos_inverter.sp). The generic level-1 models let it run standalone; in the lab, replace them with the PDK `.lib` include.
 
-### 1. Launch Synopsys Custom Compiler
-1. Open Synopsys Custom Compiler and set up the working library.
-2. Create a new design library and attach the CMOS technology PDK.
-3. Create a new schematic cell view for the design.
+```spice
+* Ex 01 - CMOS Inverter : transient + DC transfer characteristic
+.option post
+.param supply=1.8
+* generic 180 nm level-1 models (replace with the PDK .lib include in the lab)
+.model nmos1 nmos level=1 vto=0.45  kp=170u lambda=0.05 gamma=0.4 phi=0.8
+.model pmos1 pmos level=1 vto=-0.45 kp=60u  lambda=0.05 gamma=0.4 phi=0.8
 
-### 2. Schematic design
-1. Select one NMOS and one PMOS from the technology library.
-2. Connect the NMOS source and bulk to GND; connect the PMOS source and bulk to VDD.
-3. Join both gates to form the input node `IN`; join both drains to form the output node `OUT`.
-4. Add VDC (VDD) and VPULSE (IN) sources and a load capacitor from `OUT` to GND.
+vdd vdd 0 'supply'
+vin in  0 pulse(0 'supply' 0 100p 100p 5n 10n)
 
-### 3. Simulation
-1. Check and save the schematic; verify the electrical connections.
-2. Create a testbench (VDC supply + VPULSE sources, load capacitor on the output).
-3. Launch PrimeWave Design Environment and select PrimeSim HSPICE.
-4. Configure **transient analysis** (stop time, rise/fall time, pulse width and period as in the netlist).
-5. Run the simulation and view the waveforms.
+*  drain gate source bulk
+mp out in vdd vdd pmos1 w=2u l=0.18u
+mn out in 0   0   nmos1 w=1u l=0.18u
+cl out 0 10f
 
-### 4. Command used for the cross-check
+.tran 10p 40n
+.dc vin 0 'supply' 0.01
+.probe v(in) v(out)
+.end
 ```
-ngspice -b -o sim.log inverter.sp
-```
 
-## Files
-| File | Description |
-|---|---|
-| `inverter.sp` | SPICE netlist / testbench of the circuit |
-| `models.inc` | generic 180 nm MOS models |
-| `simulation_output.txt` | simulation report (same as below) |
+## Output
+### 1. Transient Analysis Output
+![Simulated waveform](images/waveform.png)
 
-## Output (transient analysis)
+*Simulated waveform of this circuit. It was produced by an ngspice cross-check run (netlist, models and full log in [`crosscheck/`](crosscheck/)); the cross-check uses its own device sizes, so absolute delays differ slightly from the HSPICE netlist above, while the logic behaviour is identical.*
+
+<details><summary>Simulation log (functional check)</summary>
+
 ```
 Ex 01 - CMOS inverter
 Simulator: ngspice-42 (generic 180 nm Level-1 models, VDD=1.8 V, CL=20 fF, Wn=0.9u Wp=2.7u L=0.18u)
@@ -112,13 +140,17 @@ DC transfer characteristic: switching threshold Vm (Vout = Vin) = 0.908 V
    1.40  :  0.000
    1.80  :  0.000
 ```
+</details>
 
-### Simulated waveform
-![Simulated waveform](images/waveform.png)
-
-*Generated from the simulation data in this repository (`simulation_output.txt`, ngspice).*
+## Repository Structure
+```
+.
+├── README.md
+├── netlist/        HSPICE netlist for the Synopsys flow (cmos_inverter.sp)
+├── images/         schematic and waveform images
+└── crosscheck/     ngspice cross-check: netlist, models and simulation log
+```
 
 ## Results
-1. The CMOS inverter was designed with Synopsys EDA tools and verified by transient and DC analysis.
-2. Output switches between VDD (1.8 V) and 0 V, inverting the input in all sampled states.
-3. Measured: tpHL = 52.2 ps, tpLH = 49.1 ps, rise time = 63.6 ps, fall time = 62.4 ps, switching threshold Vm = 0.908 V (≈ VDD/2).
+1. Successfully designed the CMOS inverter schematic using Synopsys EDA tools.
+2. The simulation results demonstrated the correct logic operation of the inverter: the output switches between high (VDD) and low (0 V), opposite to the input voltage transitions.
